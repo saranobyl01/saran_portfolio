@@ -3,7 +3,6 @@ export const profile = {
   role: "Full-Stack AI Engineer & Solutions Architect",
   location: "Hyderabad, India",
   email: "sharankrishna01@gmail.com",
-  resumePath: "/__l5e/assets-v1/cb0e582e-b970-466a-80b6-3a5a7b778e2a/Saran-Krishna-Resume.pdf",
 };
 
 export const skillGroups = [

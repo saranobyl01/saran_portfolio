@@ -8,7 +8,6 @@ import {
   Check,
   ChevronRight,
   Code2,
-  Cpu,
   Database,
   Download,
   FileText,
@@ -39,6 +38,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import resumeAsset from "@/assets/Saran-Krishna-Resume.pdf.asset.json";
 import {
   architectureDiagrams,
   education,
@@ -56,6 +56,8 @@ const navItems = [
   { label: "About", id: "about" },
   { label: "Expertise", id: "expertise" },
   { label: "Projects", id: "projects" },
+  { label: "Architecture", id: "architecture" },
+  { label: "Beyond code", id: "operations" },
   { label: "Experience", id: "experience" },
   { label: "Contact", id: "contact" },
 ] as const;
@@ -141,7 +143,7 @@ function SiteNavigation() {
 
         <div className="site-header__actions">
           <Button asChild variant="outline" size="sm" className="header-resume">
-            <a href={profile.resumePath} download="Saran-Krishna-Resume.pdf">
+            <a href={resumeAsset.url} download="Saran-Krishna-Resume.pdf">
               <Download aria-hidden="true" />
               Résumé
             </a>
@@ -182,7 +184,7 @@ function SiteNavigation() {
             <ArrowUpRight aria-hidden="true" />
           </a>
         ))}
-        <a className="mobile-nav__resume" href={profile.resumePath} download="Saran-Krishna-Resume.pdf" onClick={closeMenu}>
+        <a className="mobile-nav__resume" href={resumeAsset.url} download="Saran-Krishna-Resume.pdf" onClick={closeMenu}>
           <Download aria-hidden="true" /> Download résumé
         </a>
       </nav>
@@ -241,7 +243,7 @@ function HeroSection() {
               <a href="#projects">Explore my work <ArrowUpRight aria-hidden="true" /></a>
             </Button>
             <Button asChild variant="outline" size="lg">
-              <a href={profile.resumePath} download="Saran-Krishna-Resume.pdf"><Download aria-hidden="true" /> Download résumé</a>
+            <a href={resumeAsset.url} download="Saran-Krishna-Resume.pdf"><Download aria-hidden="true" /> Download résumé</a>
             </Button>
             <a className="hero-text-link" href="#contact">Let’s talk <ArrowRight aria-hidden="true" /></a>
           </div>
@@ -253,7 +255,7 @@ function HeroSection() {
         </div>
         <SystemBlueprint />
         <div className="hero-bottomline">
-          <span>HYDERABAD, INDIA · AVAILABLE FOR SELECT PROJECTS</span>
+          <span>HYDERABAD, INDIA · FULL LIFECYCLE ENGINEERING</span>
           <a href="#about">Scroll to explore <ArrowDown aria-hidden="true" /></a>
         </div>
       </div>
@@ -343,7 +345,7 @@ function ProjectCard({ project, onOpen }: { project: PortfolioProject; onOpen: (
     <article className="project-card">
       <ProjectVisual project={project} />
       <div className="project-card__body">
-        <div className="project-card__meta"><span>{project.category}</span><span className="project-status"><span />Status to verify</span></div>
+        <div className="project-card__meta"><span>{project.category}</span><span className="project-status"><span />{project.status}</span></div>
         <h3>{project.title}</h3>
         <p>{project.description}</p>
         <ul className="project-tags" aria-label={`${project.title} technologies`}>
@@ -406,7 +408,7 @@ function ProjectsSection() {
                 <DialogTitle className="project-dialog__title">{selectedProject.title}</DialogTitle>
                 <DialogDescription className="project-dialog__description">{selectedProject.description}</DialogDescription>
               </DialogHeader>
-              <div className="project-dialog__status"><span />Delivery status: not provided</div>
+              <div className="project-dialog__status"><span />Delivery status: {selectedProject.status.toLowerCase()}</div>
               {"frameworks" in selectedProject && (
                 <div className="project-dialog__block"><h3>Frameworks named</h3><ul className="project-tags">{selectedProject.frameworks.map((framework) => <li key={framework}>{framework}</li>)}</ul></div>
               )}
