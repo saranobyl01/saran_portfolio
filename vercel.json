@@ -1,10 +1,9 @@
 {
   "buildCommand": "npm run build",
-  "outputDirectory": ".vercel/output/static",
+  "outputDirectory": ".vercel/output",
   "framework": null,
   "routes": [
     { "src": "/assets/(.*)", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
-    { "src": "/robots.txt" },
-    { "src": "/(.*)", "status": 200 }
+    { "src": "/robots.txt" }
   ]
 }
