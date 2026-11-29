@@ -11,9 +11,9 @@ import {
   Database,
   Download,
   FileText,
-  Github,
+  ExternalLink,
   Layers3,
-  Linkedin,
+  User,
   Mail,
   Menu,
   Network,
@@ -614,8 +614,8 @@ function ContactSection() {
             <p>Whether you’re building an intelligent product, scaling an application, or exploring automation opportunities, I’d be happy to connect.</p>
             <a className="contact-email" href={`mailto:${profile.email}`}><Mail aria-hidden="true" /><span>{profile.email}</span><ArrowUpRight aria-hidden="true" /></a>
             <div className="social-links" aria-label="Social profiles">
-              <a className="social-link" href="https://github.com/saranobyl01" target="_blank" rel="noopener noreferrer"><Github aria-hidden="true" />GitHub</a>
-              <a className="social-link" href="https://www.linkedin.com/in/saran-krishna-0198771b1/" target="_blank" rel="noopener noreferrer"><Linkedin aria-hidden="true" />LinkedIn</a>
+              <a className="social-link" href="https://github.com/saranobyl01" target="_blank" rel="noopener noreferrer"><ExternalLink aria-hidden="true" />GitHub</a>
+              <a className="social-link" href="https://www.linkedin.com/in/saran-krishna-0198771b1/" target="_blank" rel="noopener noreferrer"><User aria-hidden="true" />LinkedIn</a>
             </div>
           </div>
           <form className="contact-form" onSubmit={handleSubmit}>
