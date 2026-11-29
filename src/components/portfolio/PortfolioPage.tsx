@@ -92,29 +92,23 @@ function SiteNavigation() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const updateScroll = () => setScrolled(window.scrollY > 16);
+    const targets = Array.from(document.querySelectorAll<HTMLElement>("main [data-nav-section]"));
+    const updateScroll = () => {
+      setScrolled(window.scrollY > 16);
+      let currentSection = "home";
+      for (const target of targets) {
+        if (target.getBoundingClientRect().top <= 140) currentSection = target.id;
+      }
+      setActiveSection(currentSection);
+    };
+
     updateScroll();
     window.addEventListener("scroll", updateScroll, { passive: true });
-
-    const targets = Array.from(document.querySelectorAll<HTMLElement>("main [data-nav-section]"));
-    if (typeof IntersectionObserver === "undefined") {
-      return () => window.removeEventListener("scroll", updateScroll);
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const current = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((first, second) => first.boundingClientRect.top - second.boundingClientRect.top)[0];
-        if (current?.target instanceof HTMLElement) setActiveSection(current.target.id);
-      },
-      { rootMargin: "-28% 0px -62% 0px", threshold: 0 },
-    );
-    targets.forEach((target) => observer.observe(target));
+    window.addEventListener("resize", updateScroll);
 
     return () => {
       window.removeEventListener("scroll", updateScroll);
-      observer.disconnect();
+      window.removeEventListener("resize", updateScroll);
     };
   }, []);
 
@@ -364,7 +358,11 @@ function ProjectsSection() {
   const [activeFilter, setActiveFilter] = useState<ProjectFilter>("All Projects");
   const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
   const visibleProjects = useMemo(
-    () => activeFilter === "All Projects" ? projects : projects.filter((project) => project.category === activeFilter),
+    () => activeFilter === "All Projects"
+      ? projects
+      : projects.filter((project) => project.category === activeFilter || (
+        "additionalCategories" in project && project.additionalCategories.some((category) => category === activeFilter)
+      )),
     [activeFilter],
   );
 
@@ -435,10 +433,8 @@ function ArchitectureSection() {
   const [activeNodeIndex, setActiveNodeIndex] = useState(0);
   const activeDiagram = architectureDiagrams.find((diagram) => diagram.id === activeDiagramId);
 
-  useEffect(() => setActiveNodeIndex(0), [activeDiagramId]);
-
   return (
-    <section id="architecture" className="section-band architecture-section" aria-labelledby="architecture-title">
+    <section id="architecture" className="section-band architecture-section" data-nav-section aria-labelledby="architecture-title">
       <div className="content-width">
         <div className="section-heading section-heading--split">
           <div>
@@ -448,18 +444,18 @@ function ArchitectureSection() {
           <p className="section-heading__aside">Clear paths from input to outcome, with each part of the system doing a defined job.</p>
         </div>
         <div className="architecture-workbench">
-          <div className="architecture-tabs" role="tablist" aria-label="Architecture diagrams">
+          <div className="architecture-tabs" role="group" aria-label="Choose an architecture diagram">
             {architectureDiagrams.map((diagram) => (
               <Button
                 key={diagram.id}
                 type="button"
-                role="tab"
-                id={`tab-${diagram.id}`}
-                aria-selected={activeDiagramId === diagram.id}
-                aria-controls={`panel-${diagram.id}`}
+                aria-pressed={activeDiagramId === diagram.id}
                 variant={activeDiagramId === diagram.id ? "default" : "ghost"}
                 size="sm"
-                onClick={() => setActiveDiagramId(diagram.id)}
+                onClick={() => {
+                  setActiveDiagramId(diagram.id);
+                  setActiveNodeIndex(0);
+                }}
               >
                 {diagram.label}
               </Button>
@@ -469,8 +465,7 @@ function ArchitectureSection() {
             <div
               id={`panel-${activeDiagram.id}`}
               className="architecture-panel"
-              role="tabpanel"
-              aria-labelledby={`tab-${activeDiagram.id}`}
+              aria-live="polite"
             >
               <div className="architecture-panel__heading">
                 <div><span className="architecture-panel__index">SYSTEM MAP / {activeDiagram.id.toUpperCase()}</span><h3>{activeDiagram.title}</h3></div>
@@ -509,7 +504,7 @@ function ArchitectureSection() {
 
 function OperationsSection() {
   return (
-    <section id="operations" className="section-band operations-section" aria-labelledby="operations-title">
+    <section id="operations" className="section-band operations-section" data-nav-section aria-labelledby="operations-title">
       <div className="content-width operations-layout">
         <div className="operations-copy">
           <SectionEyebrow>05 / Beyond code</SectionEyebrow>

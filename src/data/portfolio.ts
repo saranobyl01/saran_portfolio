@@ -84,6 +84,7 @@ export const projects = [
     number: "02",
     title: "Enterprise Security & Compliance Platform",
     category: "Enterprise Solutions",
+    additionalCategories: ["Full-Stack Development"],
     description: "A multi-tenant enterprise certification and compliance management platform designed to support security frameworks and audit workflows.",
     technologies: ["React", "FastAPI", "PostgreSQL", "RBAC", "Microservices"],
     featureAreas: ["Role-based dashboards", "Client and auditor workflows", "Compliance tracking", "Document management", "Certification progress monitoring"],
