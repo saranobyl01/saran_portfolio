@@ -614,8 +614,8 @@ function ContactSection() {
             <p>Whether you’re building an intelligent product, scaling an application, or exploring automation opportunities, I’d be happy to connect.</p>
             <a className="contact-email" href={`mailto:${profile.email}`}><Mail aria-hidden="true" /><span>{profile.email}</span><ArrowUpRight aria-hidden="true" /></a>
             <div className="social-links" aria-label="Social profiles">
-              <span className="social-link social-link--pending"><Github aria-hidden="true" />GitHub <span>LINK NOT PROVIDED</span></span>
-              <span className="social-link social-link--pending"><Linkedin aria-hidden="true" />LinkedIn <span>LINK NOT PROVIDED</span></span>
+              <a className="social-link" href="https://github.com/saranobyl01" target="_blank" rel="noopener noreferrer"><Github aria-hidden="true" />GitHub</a>
+              <a className="social-link" href="https://www.linkedin.com/in/saran-krishna-0198771b1/" target="_blank" rel="noopener noreferrer"><Linkedin aria-hidden="true" />LinkedIn</a>
             </div>
           </div>
           <form className="contact-form" onSubmit={handleSubmit}>

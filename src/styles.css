@@ -1237,8 +1237,10 @@ body {
 .contact-email:hover { color: var(--cyan-highlight); }
 
 .social-links { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 25px; }
-.social-link { display: inline-flex; align-items: center; gap: 7px; color: var(--foreground); font-size: 11px; }
-.social-link svg { width: 15px; height: 15px; color: var(--muted-foreground); }
+.social-link { display: inline-flex; align-items: center; gap: 7px; color: var(--foreground); font-size: 11px; text-decoration: none; transition: color 0.15s; }
+.social-link svg { width: 15px; height: 15px; color: var(--muted-foreground); transition: color 0.15s; }
+.social-link:hover { color: var(--cyan-highlight); }
+.social-link:hover svg { color: var(--cyan-highlight); }
 .social-link--pending > span { color: var(--muted-foreground); font-family: var(--font-mono); font-size: 8px; }
 
 .contact-form { padding: 23px; border: 1px solid var(--border); background: var(--card); }
