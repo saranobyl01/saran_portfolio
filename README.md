@@ -1,4 +1,4 @@
-# Screenshot Snapshot Studio
+# Saran Portfolio
 
 Implement exactly the screenshot and nothing else
 
