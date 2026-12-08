@@ -6,7 +6,7 @@ import { a as DialogOverlay$1, i as DialogDescription$1, n as DialogClose, o as 
 import { n as clsx, t as cva } from "../_libs/class-variance-authority+clsx.mjs";
 import { t as twMerge } from "../_libs/tailwind-merge.mjs";
 import { t as Label$1 } from "../_libs/radix-ui__react-label.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/routes-BOq7N0RM.js
+//#region node_modules/.nitro/vite/services/ssr/assets/routes-B6JvwZE2.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var import_lucide_react = require_lucide_react();
@@ -114,17 +114,6 @@ var Textarea = import_react.forwardRef(({ className, ...props }, ref) => {
 	});
 });
 Textarea.displayName = "Textarea";
-var Saran_Krishna_Resume_pdf_asset_default = {
-	version: 1,
-	asset_id: "cb0e582e-b970-466a-80b6-3a5a7b778e2a",
-	project_id: "6f154c56-bfe4-4365-9e69-5119722fea6b",
-	url: "/__l5e/assets-v1/cb0e582e-b970-466a-80b6-3a5a7b778e2a/Saran-Krishna-Resume.pdf",
-	r2_key: "a/v1/6f154c56-bfe4-4365-9e69-5119722fea6b/cb0e582e-b970-466a-80b6-3a5a7b778e2a/Saran-Krishna-Resume.pdf",
-	original_filename: "Saran-Krishna-Resume.pdf",
-	size: 101143,
-	content_type: "application/pdf",
-	created_at: "2026-11-24T08:15:31Z"
-};
 var profile = {
 	name: "Saran Krishna",
 	role: "Full-Stack AI Engineer & Solutions Architect",
@@ -713,9 +702,11 @@ function SiteNavigation() {
 					href: "#home",
 					onClick: closeMenu,
 					"aria-label": "Saran Krishna, home",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "wordmark__monogram",
-						children: "SK"
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+						src: "/logo.png",
+						alt: "",
+						className: "wordmark__logo",
+						"aria-hidden": "true"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						className: "wordmark__name",
 						children: "Saran Krishna"
@@ -740,7 +731,7 @@ function SiteNavigation() {
 							size: "sm",
 							className: "header-resume",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-								href: Saran_Krishna_Resume_pdf_asset_default.url,
+								href: "/Saran-Krishna-Resume.pdf",
 								download: "Saran-Krishna-Resume.pdf",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_lucide_react.Download, { "aria-hidden": "true" }), "Résumé"]
 							})
@@ -781,7 +772,7 @@ function SiteNavigation() {
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.label }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_lucide_react.ArrowUpRight, { "aria-hidden": "true" })]
 			}, item.id)), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 				className: "mobile-nav__resume",
-				href: Saran_Krishna_Resume_pdf_asset_default.url,
+				href: "/Saran-Krishna-Resume.pdf",
 				download: "Saran-Krishna-Resume.pdf",
 				onClick: closeMenu,
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_lucide_react.Download, { "aria-hidden": "true" }), " Download résumé"]
@@ -876,7 +867,7 @@ function HeroSection() {
 									variant: "outline",
 									size: "lg",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-										href: Saran_Krishna_Resume_pdf_asset_default.url,
+										href: "/Saran-Krishna-Resume.pdf",
 										download: "Saran-Krishna-Resume.pdf",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_lucide_react.Download, { "aria-hidden": "true" }), " Download résumé"]
 									})
@@ -1642,9 +1633,11 @@ function SiteFooter() {
 					className: "wordmark",
 					href: "#home",
 					"aria-label": "Saran Krishna, back to top",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "wordmark__monogram",
-						children: "SK"
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+						src: "/logo.png",
+						alt: "",
+						className: "wordmark__logo",
+						"aria-hidden": "true"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						className: "wordmark__name",
 						children: "Saran Krishna"

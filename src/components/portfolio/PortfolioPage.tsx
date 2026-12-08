@@ -38,7 +38,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import resumeAsset from "@/assets/Saran-Krishna-Resume.pdf.asset.json";
 import {
   architectureDiagrams,
   education,
@@ -118,7 +117,7 @@ function SiteNavigation() {
     <header className={`site-header ${scrolled ? "site-header--scrolled" : ""}`}>
       <div className="site-header__inner">
         <a className="wordmark" href="#home" onClick={closeMenu} aria-label="Saran Krishna, home">
-          <span className="wordmark__monogram">SK</span>
+          <img src="/logo.png" alt="" className="wordmark__logo" aria-hidden="true" />
           <span className="wordmark__name">Saran Krishna</span>
         </a>
 
@@ -137,7 +136,7 @@ function SiteNavigation() {
 
         <div className="site-header__actions">
           <Button asChild variant="outline" size="sm" className="header-resume">
-            <a href={resumeAsset.url} download="Saran-Krishna-Resume.pdf">
+            <a href="/Saran-Krishna-Resume.pdf" download="Saran-Krishna-Resume.pdf">
               <Download aria-hidden="true" />
               Résumé
             </a>
@@ -178,7 +177,7 @@ function SiteNavigation() {
             <ArrowUpRight aria-hidden="true" />
           </a>
         ))}
-        <a className="mobile-nav__resume" href={resumeAsset.url} download="Saran-Krishna-Resume.pdf" onClick={closeMenu}>
+        <a className="mobile-nav__resume" href="/Saran-Krishna-Resume.pdf" download="Saran-Krishna-Resume.pdf" onClick={closeMenu}>
           <Download aria-hidden="true" /> Download résumé
         </a>
       </nav>
@@ -237,7 +236,7 @@ function HeroSection() {
               <a href="#projects">Explore my work <ArrowUpRight aria-hidden="true" /></a>
             </Button>
             <Button asChild variant="outline" size="lg">
-            <a href={resumeAsset.url} download="Saran-Krishna-Resume.pdf"><Download aria-hidden="true" /> Download résumé</a>
+            <a href="/Saran-Krishna-Resume.pdf" download="Saran-Krishna-Resume.pdf"><Download aria-hidden="true" /> Download résumé</a>
             </Button>
             <a className="hero-text-link" href="#contact">Let’s talk <ArrowRight aria-hidden="true" /></a>
           </div>
@@ -664,7 +663,7 @@ function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="content-width site-footer__inner">
-        <a className="wordmark" href="#home" aria-label="Saran Krishna, back to top"><span className="wordmark__monogram">SK</span><span className="wordmark__name">Saran Krishna</span></a>
+        <a className="wordmark" href="#home" aria-label="Saran Krishna, back to top"><img src="/logo.png" alt="" className="wordmark__logo" aria-hidden="true" /><span className="wordmark__name">Saran Krishna</span></a>
         <p>Full-stack AI engineer · Building complete solutions.</p>
         <div className="site-footer__actions">
           <span>© {new Date().getFullYear()} Saran Krishna</span>

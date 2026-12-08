@@ -262,6 +262,12 @@ body {
   font-weight: 600;
 }
 
+.wordmark__logo {
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+
 .desktop-nav {
   display: flex;
   height: 100%;

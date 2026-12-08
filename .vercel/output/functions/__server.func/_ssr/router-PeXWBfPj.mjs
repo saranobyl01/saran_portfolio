@@ -2,9 +2,9 @@ import { _ as createRootRouteWithContext, d as HeadContent, g as createFileRoute
 import { n as require_jsx_runtime } from "../_libs/radix-ui__react-context+react.mjs";
 import { t as QueryClientProvider } from "../_libs/tanstack__react-query.mjs";
 import { t as QueryClient } from "../_libs/tanstack__query-core.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/router-BQ6h7OD_.js
+//#region node_modules/.nitro/vite/services/ssr/assets/router-PeXWBfPj.js
 var import_jsx_runtime = require_jsx_runtime();
-var styles_default = "/assets/styles-xEqY3Mtg.css";
+var styles_default = "/assets/styles-CCtKzSRm.css";
 function NotFoundComponent() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		className: "flex min-h-screen items-center justify-center bg-background px-4",
@@ -98,6 +98,10 @@ var Route$1 = createRootRouteWithContext()({
 				rel: "icon",
 				href: "/favicon.ico",
 				type: "image/x-icon"
+			},
+			{
+				rel: "apple-touch-icon",
+				href: "/logo.png"
 			}
 		]
 	}),
@@ -119,7 +123,7 @@ function RootComponent() {
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Outlet, {})
 	});
 }
-var $$splitComponentImporter = () => import("./routes-BOq7N0RM.mjs");
+var $$splitComponentImporter = () => import("./routes-B6JvwZE2.mjs");
 var rootRouteChildren = { IndexRoute: createFileRoute("/")({
 	head: () => ({ meta: [
 		{ title: "Saran Krishna - Full-Stack AI Engineer & Solutions Architect" },
