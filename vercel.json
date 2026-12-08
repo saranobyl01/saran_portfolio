@@ -1,4 +1,9 @@
 {
   "buildCommand": "npm run build",
-  "framework": null
+  "framework": null,
+  "functions": {
+    "src/server.ts": {
+      "runtime": "nodejs22.x"
+    }
+  }
 }
