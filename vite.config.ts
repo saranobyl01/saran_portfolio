@@ -15,6 +15,7 @@ export default defineConfig({
     tsconfigPaths(),
     nitro({
       preset: "vercel",
+      noExternals: ["tslib"],
     }),
   ],
 });
