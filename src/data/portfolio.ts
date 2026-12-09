@@ -176,7 +176,7 @@ export const projects = [
 export const experience = [
   {
     title: "Full Stack AI Engineer",
-    period: "January 2025 — Present",
+    period: "January 2025 — August 2026",
     company: "E Com Security Solutions",
     location: "Hyderabad, India",
     highlights: [
