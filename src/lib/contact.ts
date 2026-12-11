@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest, getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
+import { DEFAULT_COUNTRY_CODE, validatePhoneNumber } from "@/lib/phone";
 
 const MIN_SUBMIT_MS = 2500;
 
@@ -12,15 +13,28 @@ const singleLine = (max: number, min = 1) =>
     .max(max)
     .transform((value) => value.replace(/[\r\n]+/g, " "));
 
-const contactSchema = z.object({
-  name: singleLine(80, 2),
-  email: z.string().trim().email().max(254),
-  subject: singleLine(120, 3),
-  message: z.string().trim().min(10).max(2000),
-  company: z.string().max(200).optional().default(""),
-  startedAt: z.number().int().finite(),
-  turnstileToken: z.string().trim().min(1, "Please complete the verification challenge."),
-});
+const contactSchema = z
+  .object({
+    name: singleLine(80, 2),
+    email: z.string().trim().email().max(254),
+    countryCode: singleLine(10, 1).default(DEFAULT_COUNTRY_CODE),
+    phone: singleLine(30, 0),
+    subject: singleLine(120, 3),
+    message: z.string().trim().min(10).max(2000),
+    company: z.string().max(200).optional().default(""),
+    startedAt: z.number().int().finite(),
+    turnstileToken: z.string().trim().min(1, "Please complete the verification challenge."),
+  })
+  .superRefine((data, ctx) => {
+    const result = validatePhoneNumber(data.countryCode, data.phone);
+    if (!result.valid) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["phone"],
+        message: result.message,
+      });
+    }
+  });
 
 export type ContactPayload = z.infer<typeof contactSchema>;
 
@@ -94,6 +108,9 @@ export const sendContactEmail = createServerFn({ method: "POST" })
     const fromEmail =
       process.env["RESEND_FROM_EMAIL"] || "Portfolio Contact <onboarding@resend.dev>";
 
+    const phoneResult = validatePhoneNumber(data.countryCode, data.phone);
+    const formattedPhone = phoneResult.valid ? phoneResult.formatted : data.phone;
+
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -105,7 +122,7 @@ export const sendContactEmail = createServerFn({ method: "POST" })
         to: [toEmail],
         reply_to: data.email,
         subject: `[Portfolio] ${data.subject}`,
-        text: `From: ${data.name} <${data.email}>\n\n${data.message}`,
+        text: `From: ${data.name} <${data.email}>\nPhone: ${formattedPhone || "Not provided"}\n\n${data.message}`,
       }),
     });
 

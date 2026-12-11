@@ -37,8 +37,16 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { sendContactEmail } from "@/lib/contact";
+import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, validatePhoneNumber } from "@/lib/phone";
 import {
   architectureDiagrams,
   education,
@@ -594,11 +602,15 @@ const TURNSTILE_SCRIPT_URL =
 
 function ContactSection() {
   const [status, setStatus] = useState<ContactState>("idle");
+  const [countryCode, setCountryCode] = useState<string>(DEFAULT_COUNTRY_CODE);
+  const [validationError, setValidationError] = useState<string>("");
   const [turnstileToken, setTurnstileToken] = useState("");
   const startedAtRef = useRef<number>(Date.now());
   const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
   const turnstileWidgetIdRef = useRef<string | null>(null);
   const siteKey = import.meta.env["VITE_TURNSTILE_SITE_KEY"];
+  const selectedCountry =
+    COUNTRY_CODES.find((c) => c.value === countryCode) ?? COUNTRY_CODES[0];
 
   useEffect(() => {
     startedAtRef.current = Date.now();
@@ -657,32 +669,46 @@ function ContactSection() {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.checkValidity()) {
+      setValidationError("");
       setStatus("invalid");
-      return;
-    }
-
-    if (!turnstileToken) {
-      setStatus("unverified");
       return;
     }
 
     const formData = new FormData(form);
     const name = String(formData.get("name") ?? "").trim();
     const email = String(formData.get("email") ?? "").trim();
+    const phone = String(formData.get("phone") ?? "").trim();
     const subject = String(formData.get("subject") ?? "").trim();
     const message = String(formData.get("message") ?? "").trim();
     const company = String(formData.get("company") ?? "");
     if (!name || !email || !subject || !message) {
+      setValidationError("");
       setStatus("invalid");
       return;
     }
 
+    const phoneValidation = validatePhoneNumber(countryCode, phone);
+    if (!phoneValidation.valid) {
+      setValidationError(phoneValidation.message);
+      setStatus("invalid");
+      return;
+    }
+
+    if (!turnstileToken) {
+      setValidationError("");
+      setStatus("unverified");
+      return;
+    }
+
+    setValidationError("");
     setStatus("sending");
     try {
       await sendContactEmail({
         data: {
           name,
           email,
+          countryCode,
+          phone,
           subject,
           message,
           company,
@@ -691,6 +717,7 @@ function ContactSection() {
         },
       });
       form.reset();
+      setCountryCode(DEFAULT_COUNTRY_CODE);
       startedAtRef.current = Date.now();
       setStatus("sent");
     } catch {
@@ -729,6 +756,46 @@ function ContactSection() {
                 <Input id="contact-email" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com" onChange={() => status !== "idle" && setStatus("idle")} />
               </div>
               <div className="form-field form-field--full">
+                <Label htmlFor="contact-phone">Contact Number</Label>
+                <div className="phone-input-group">
+                  <Select
+                    value={countryCode}
+                    onValueChange={(value) => {
+                      setCountryCode(value);
+                      if (status !== "idle") {
+                        setValidationError("");
+                        setStatus("idle");
+                      }
+                    }}
+                  >
+                    <SelectTrigger className="phone-input-group__select" aria-label="Country code">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {COUNTRY_CODES.map((country) => (
+                        <SelectItem key={country.value} value={country.value}>
+                          {country.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Input
+                    id="contact-phone"
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel-national"
+                    maxLength={30}
+                    placeholder={`${selectedCountry?.placeholder ?? "Phone number"} (optional)`}
+                    onChange={() => {
+                      if (status !== "idle") {
+                        setValidationError("");
+                        setStatus("idle");
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+              <div className="form-field form-field--full">
                 <Label htmlFor="contact-subject">Subject *</Label>
                 <Input id="contact-subject" name="subject" required minLength={3} maxLength={120} placeholder="What would you like to build?" onChange={() => status !== "idle" && setStatus("idle")} />
               </div>
@@ -754,7 +821,7 @@ function ContactSection() {
               <span>Sends directly to my inbox.</span>
             </div>
             <div className="form-feedback" aria-live="polite" role={status === "invalid" || status === "unverified" || status === "error" ? "alert" : "status"}>
-              {status === "invalid" && <p>Please complete each field with a valid email address.</p>}
+              {status === "invalid" && <p>{validationError || "Please complete each required field with a valid email address."}</p>}
               {status === "unverified" && <p>Please complete the Cloudflare verification check before sending.</p>}
               {status === "sending" && <p>Sending your message…</p>}
               {status === "sent" && (

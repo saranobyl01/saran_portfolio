@@ -1652,6 +1652,20 @@
     height: 42px;
   }
 
+  .phone-input-group {
+    display: grid;
+    grid-template-columns: 126px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .phone-input-group__select {
+    height: 42px;
+    border-radius: 2px;
+    border-color: var(--border);
+    background: var(--background);
+    font-size: 12px;
+  }
+
   .form-field textarea {
     min-height: 108px;
     resize: vertical;
