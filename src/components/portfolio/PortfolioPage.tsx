@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   ArrowDown,
   ArrowDownRight,
@@ -568,10 +568,90 @@ function ExperienceSection() {
   );
 }
 
-type ContactState = "idle" | "invalid" | "sending" | "sent" | "error";
+type ContactState = "idle" | "invalid" | "unverified" | "sending" | "sent" | "error";
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          theme?: "light" | "dark" | "auto";
+          callback?: (token: string) => void;
+          "expired-callback"?: () => void;
+          "error-callback"?: () => void;
+        },
+      ) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId: string) => void;
+    };
+  }
+}
+
+const TURNSTILE_SCRIPT_URL =
+  "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 function ContactSection() {
   const [status, setStatus] = useState<ContactState>("idle");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const startedAtRef = useRef<number>(Date.now());
+  const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
+  const siteKey = import.meta.env["VITE_TURNSTILE_SITE_KEY"];
+
+  useEffect(() => {
+    startedAtRef.current = Date.now();
+    if (!siteKey) return;
+
+    let cancelled = false;
+    const mountWidget = () => {
+      if (cancelled || !turnstileContainerRef.current || !window.turnstile) return;
+      if (turnstileWidgetIdRef.current) return;
+      turnstileWidgetIdRef.current = window.turnstile.render(turnstileContainerRef.current, {
+        sitekey: siteKey,
+        theme: "dark",
+        callback: (token) => {
+          setTurnstileToken(token);
+          setStatus((prev) => (prev === "unverified" ? "idle" : prev));
+        },
+        "expired-callback": () => setTurnstileToken(""),
+        "error-callback": () => setTurnstileToken(""),
+      });
+    };
+
+    if (window.turnstile) {
+      mountWidget();
+    } else {
+      let script = document.querySelector<HTMLScriptElement>(
+        `script[src="${TURNSTILE_SCRIPT_URL}"]`,
+      );
+      if (!script) {
+        script = document.createElement("script");
+        script.src = TURNSTILE_SCRIPT_URL;
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener("load", mountWidget);
+      return () => {
+        cancelled = true;
+        script?.removeEventListener("load", mountWidget);
+        if (turnstileWidgetIdRef.current && window.turnstile) {
+          window.turnstile.remove(turnstileWidgetIdRef.current);
+          turnstileWidgetIdRef.current = null;
+        }
+      };
+    }
+
+    return () => {
+      cancelled = true;
+      if (turnstileWidgetIdRef.current && window.turnstile) {
+        window.turnstile.remove(turnstileWidgetIdRef.current);
+        turnstileWidgetIdRef.current = null;
+      }
+    };
+  }, [siteKey]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -581,11 +661,17 @@ function ContactSection() {
       return;
     }
 
+    if (!turnstileToken) {
+      setStatus("unverified");
+      return;
+    }
+
     const formData = new FormData(form);
     const name = String(formData.get("name") ?? "").trim();
     const email = String(formData.get("email") ?? "").trim();
     const subject = String(formData.get("subject") ?? "").trim();
     const message = String(formData.get("message") ?? "").trim();
+    const company = String(formData.get("company") ?? "");
     if (!name || !email || !subject || !message) {
       setStatus("invalid");
       return;
@@ -593,11 +679,27 @@ function ContactSection() {
 
     setStatus("sending");
     try {
-      await sendContactEmail({ data: { name, email, subject, message } });
+      await sendContactEmail({
+        data: {
+          name,
+          email,
+          subject,
+          message,
+          company,
+          startedAt: startedAtRef.current,
+          turnstileToken,
+        },
+      });
       form.reset();
+      startedAtRef.current = Date.now();
       setStatus("sent");
     } catch {
       setStatus("error");
+    } finally {
+      setTurnstileToken("");
+      if (turnstileWidgetIdRef.current && window.turnstile) {
+        window.turnstile.reset(turnstileWidgetIdRef.current);
+      }
     }
   };
 
@@ -635,6 +737,15 @@ function ContactSection() {
                 <Textarea id="contact-message" name="message" required minLength={10} maxLength={2000} rows={4} placeholder="Tell me a little about your idea…" onChange={() => status !== "idle" && setStatus("idle")} />
               </div>
             </div>
+            <input
+              type="text"
+              name="company"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="contact-honeypot"
+            />
+            <div className="contact-turnstile" ref={turnstileContainerRef} />
             <div className="contact-form__submit-row">
               <Button type="submit" disabled={status === "sending"}>
                 {status === "sending" ? "Sending…" : "Send message"}
@@ -642,8 +753,9 @@ function ContactSection() {
               </Button>
               <span>Sends directly to my inbox.</span>
             </div>
-            <div className="form-feedback" aria-live="polite" role={status === "invalid" || status === "error" ? "alert" : "status"}>
+            <div className="form-feedback" aria-live="polite" role={status === "invalid" || status === "unverified" || status === "error" ? "alert" : "status"}>
               {status === "invalid" && <p>Please complete each field with a valid email address.</p>}
+              {status === "unverified" && <p>Please complete the Cloudflare verification check before sending.</p>}
               {status === "sending" && <p>Sending your message…</p>}
               {status === "sent" && (
                 <p>Message sent. Thanks for reaching out—I’ll reply to your email soon.</p>

@@ -1665,6 +1665,20 @@
     margin-top: 17px;
   }
 
+  .contact-honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .contact-turnstile {
+    margin-top: 17px;
+    min-height: 65px;
+  }
+
   .contact-form__submit-row > span {
     color: var(--muted-foreground);
     font-size: 9px;
