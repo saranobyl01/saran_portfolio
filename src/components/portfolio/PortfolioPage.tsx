@@ -38,6 +38,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { sendContactEmail } from "@/lib/contact";
 import {
   architectureDiagrams,
   education,
@@ -68,7 +69,7 @@ const projectGlyphs: Record<string, LucideIcon> = {
   "odoo-erp": Layers3,
   "whatsapp-crm": Mail,
   "security-report-analyzer": Search,
-  "semantic-alert-search": Network,
+  "hybrid-alert-search": Network,
   "rummy-ludo": Smartphone,
   "opinion-trading": ArrowUpRight,
   "home-services": Layers3,
@@ -229,7 +230,7 @@ function HeroSection() {
           <SectionEyebrow>Full-stack AI engineer &amp; solutions architect</SectionEyebrow>
           <h1 id="hero-title">Building intelligent systems.<br /><span>Engineering meaningful solutions.</span></h1>
           <p className="hero-copy__description">
-            I design and develop modern applications, AI-powered systems, and scalable enterprise solutions — turning complex business requirements into reliable software.
+            I design and develop modern applications, AI-powered systems, and scalable enterprise solutions - turning complex business requirements into reliable software.
           </p>
           <div className="hero-actions">
             <Button asChild size="lg">
@@ -277,7 +278,7 @@ function AboutSection() {
             {[
               { number: "01", title: "Understand the system", copy: "Start with the people, constraints, and workflows around the problem." },
               { number: "02", title: "Build the right layers", copy: "Connect interface, service logic, data, and intelligence with clear boundaries." },
-              { number: "03", title: "Own the lifecycle", copy: "Design for deployment, observability, and the next change—not just launch day." },
+              { number: "03", title: "Own the lifecycle", copy: "Design for deployment, observability, and the next change — not just launch day." },
             ].map((item) => (
               <div className="principle-row" key={item.number}>
                 <span className="principle-row__number">{item.number}</span>
@@ -535,7 +536,7 @@ function ExperienceSection() {
             <SectionEyebrow>06 / Experience</SectionEyebrow>
             <h2 id="experience-title">Professional<br /><span>journey.</span></h2>
           </div>
-          <p className="section-heading__aside">Three roles at E Com Security Solutions, Hyderabad—progressing from product foundations to AI engineering.</p>
+          <p className="section-heading__aside">Three roles at E Com Security Solutions, Hyderabad - progressing from product foundations to AI engineering.</p>
         </div>
         <div className="experience-layout">
           <div className="experience-timeline">
@@ -567,13 +568,12 @@ function ExperienceSection() {
   );
 }
 
-type ContactState = "idle" | "invalid" | "preparing" | "ready" | "error";
+type ContactState = "idle" | "invalid" | "sending" | "sent" | "error";
 
 function ContactSection() {
   const [status, setStatus] = useState<ContactState>("idle");
-  const [draftHref, setDraftHref] = useState("");
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.checkValidity()) {
@@ -591,16 +591,14 @@ function ContactSection() {
       return;
     }
 
-    setStatus("preparing");
-    window.setTimeout(() => {
-      try {
-        const body = `From: ${name} (${email})\n\n${message}`;
-        setDraftHref(`mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
-        setStatus("ready");
-      } catch {
-        setStatus("error");
-      }
-    }, 300);
+    setStatus("sending");
+    try {
+      await sendContactEmail({ data: { name, email, subject, message } });
+      form.reset();
+      setStatus("sent");
+    } catch {
+      setStatus("error");
+    }
   };
 
   return (
@@ -622,35 +620,35 @@ function ContactSection() {
             <div className="contact-form__grid">
               <div className="form-field">
                 <Label htmlFor="contact-name">Name *</Label>
-                <Input id="contact-name" name="name" autoComplete="name" required placeholder="Your name" onChange={() => status !== "idle" && setStatus("idle")} />
+                <Input id="contact-name" name="name" autoComplete="name" required minLength={2} maxLength={80} placeholder="Your name" onChange={() => status !== "idle" && setStatus("idle")} />
               </div>
               <div className="form-field">
                 <Label htmlFor="contact-email">Email *</Label>
-                <Input id="contact-email" name="email" type="email" autoComplete="email" required placeholder="you@example.com" onChange={() => status !== "idle" && setStatus("idle")} />
+                <Input id="contact-email" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com" onChange={() => status !== "idle" && setStatus("idle")} />
               </div>
               <div className="form-field form-field--full">
                 <Label htmlFor="contact-subject">Subject *</Label>
-                <Input id="contact-subject" name="subject" required placeholder="What would you like to build?" onChange={() => status !== "idle" && setStatus("idle")} />
+                <Input id="contact-subject" name="subject" required minLength={3} maxLength={120} placeholder="What would you like to build?" onChange={() => status !== "idle" && setStatus("idle")} />
               </div>
               <div className="form-field form-field--full">
                 <Label htmlFor="contact-message">Message *</Label>
-                <Textarea id="contact-message" name="message" required rows={4} placeholder="Tell me a little about your idea…" onChange={() => status !== "idle" && setStatus("idle")} />
+                <Textarea id="contact-message" name="message" required minLength={10} maxLength={2000} rows={4} placeholder="Tell me a little about your idea…" onChange={() => status !== "idle" && setStatus("idle")} />
               </div>
             </div>
             <div className="contact-form__submit-row">
-              <Button type="submit" disabled={status === "preparing"}>
-                {status === "preparing" ? "Preparing email…" : "Prepare email"}
-                {status === "preparing" ? <span className="submit-spinner" aria-hidden="true" /> : <ArrowUpRight aria-hidden="true" />}
+              <Button type="submit" disabled={status === "sending"}>
+                {status === "sending" ? "Sending…" : "Send message"}
+                {status === "sending" ? <span className="submit-spinner" aria-hidden="true" /> : <ArrowUpRight aria-hidden="true" />}
               </Button>
-              <span>Opens your email app. Nothing is sent or stored here.</span>
+              <span>Sends directly to my inbox.</span>
             </div>
             <div className="form-feedback" aria-live="polite" role={status === "invalid" || status === "error" ? "alert" : "status"}>
               {status === "invalid" && <p>Please complete each field with a valid email address.</p>}
-              {status === "preparing" && <p>Preparing a message draft…</p>}
-              {status === "ready" && (
-                <p>Your draft is ready. <a href={draftHref}>Open it in your email app</a> and send it there. <span>This site does not send messages itself.</span></p>
+              {status === "sending" && <p>Sending your message…</p>}
+              {status === "sent" && (
+                <p>Message sent. Thanks for reaching out—I’ll reply to your email soon.</p>
               )}
-              {status === "error" && <p>Could not prepare the draft. Please email <a href={`mailto:${profile.email}`}>{profile.email}</a> directly.</p>}
+              {status === "error" && <p>Could not send your message right now. Please email <a href={`mailto:${profile.email}`}>{profile.email}</a> directly.</p>}
             </div>
           </form>
         </div>
