@@ -2,8 +2,8 @@ export default {
   apps: [
     {
       name: "saran-portfolio",
-      script: "npx",
-      args: "srvx --static .vercel/output/static .vercel/output/functions/__server.func/index.mjs",
+      script: "/home/saranobyl/server.mjs",
+      interpreter: "/home/saranobyl/.nvm/versions/node/v26.15.0/bin/node",
       cwd: "/home/saranobyl/websites/saran_portfolio",
       env: {
         PORT: 3000,
