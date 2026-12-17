@@ -5,10 +5,7 @@ module.exports = {
       script: "/home/saranobyl/server.mjs",
       interpreter: "/home/saranobyl/.nvm/versions/node/v26.15.0/bin/node",
       cwd: "/home/saranobyl/websites/saran_portfolio",
-      env: {
-        PORT: 3000,
-        NODE_ENV: "production"
-      },
+      env_file: ".env",
       autorestart: true,
       max_restarts: 10,
       log_file: "./logs/combined.log",
