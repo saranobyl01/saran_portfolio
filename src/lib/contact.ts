@@ -55,6 +55,7 @@ async function verifyTurnstile(token: string, remoteIp?: string): Promise<boolea
   const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
     method: "POST",
     body,
+    duplex: "half",
   });
 
   if (!response.ok) {
@@ -124,6 +125,7 @@ export const sendContactEmail = createServerFn({ method: "POST" })
         subject: `[Portfolio] ${data.subject}`,
         text: `From: ${data.name} <${data.email}>\nPhone: ${formattedPhone || "Not provided"}\n\n${data.message}`,
       }),
+      duplex: "half",
     });
 
     if (!response.ok) {
